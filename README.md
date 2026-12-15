@@ -2,11 +2,11 @@
  
 Proyek akhir Pemrograman Web 2026 (Kelas B), topik Library Management.
  
-**Daniel Yunus Yumame** | NRP 5025231305 (individu)
+**Daniel Yunus Yumame** | NRP 5025231305 
  
 RakBaca dipakai pengelola taman baca untuk mencatat koleksi buku, kategori, penulis, dan anggota, serta transaksi peminjaman dan pengembalian. Dasbor menampilkan jumlah koleksi, buku yang sedang dipinjam, peminjaman yang terlambat, dan daftar buku yang mendekati batas kembali.
  
-[Video demo](LINK_VIDEO) · [Desain UI Figma](LINK_FIGMA)
+[Video demo](LINK_VIDEO) · [Desain UI Figma](https://www.figma.com/design/9huqo3lADN0NlFmuDuKJYr/RakBaca-UI?node-id=0-1&t=MO5kXpi90S3Tsz7D-1)
  
 ## Checklist UAS
  
