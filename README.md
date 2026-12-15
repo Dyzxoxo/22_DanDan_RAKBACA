@@ -1,4 +1,109 @@
-# RakBaca: Sistem Informasi Perpustakaan Taman Baca
+# RakBaca
+ 
+Proyek akhir Pemrograman Web 2026 (Kelas B), topik Library Management.
+ 
+**Daniel Yunus Yumame** | NRP 5025231305 (individu)
+ 
+RakBaca dipakai pengelola taman baca untuk mencatat koleksi buku, kategori, penulis, dan anggota, serta transaksi peminjaman dan pengembalian. Dasbor menampilkan jumlah koleksi, buku yang sedang dipinjam, peminjaman yang terlambat, dan daftar buku yang mendekati batas kembali.
+ 
+[Video demo](LINK_VIDEO) · [Desain UI Figma](LINK_FIGMA)
+ 
+## Checklist UAS
+ 
+- [x] Autentikasi login dan logout dengan `password_hash()` dan `password_verify()`
+- [x] CRUD buku, kategori, penulis, anggota, pengelola, dan peminjaman
+- [x] Pencarian buku berdasarkan judul, penulis, atau ISBN, dengan filter kategori dan stok
+- [x] Dasbor dengan data dari database
+- [x] Validasi JavaScript dan validasi server
+- [x] Prepared statements (PDO) di semua query yang menerima input
+- [x] Tampilan responsif dengan Bootstrap 5
+- [x] [Desain tabel](#desain-tabel) dan [arsitektur aplikasi](#arsitektur-aplikasi)
+ 
+## Instalasi dengan XAMPP
+ 
+Butuh PHP 8.0 atau lebih baru dengan ekstensi `pdo_mysql`, serta MySQL 5.7+ atau MariaDB 10.4+.
+ 
+1. Jalankan Apache dan MySQL dari XAMPP Control Panel.
+2. Salin folder `rakbaca` ke `C:\xampp\htdocs\`.
+3. Buka `http://localhost/phpmyadmin/`, pilih **Import**, lalu unggah `database/UAS_PemrogramanWeb_5025231305_DanielYunusYumame.sql`. File ini membuat basis data `rakbaca`, semua tabel, dan data contoh. Jika basis data `rakbaca` sudah ada, isinya akan dihapus dan dibuat ulang.
+4. Konfigurasi bawaan memakai `127.0.0.1:3306`, pengguna `root`, dan kata sandi kosong. Jika pengaturan MySQL berbeda, ubah konstanta di `config/database.php`.
+5. Buka `http://localhost/rakbaca/`.
+ 
+Alternatif tanpa Apache (MySQL tetap harus aktif), jalankan dari `C:\xampp\htdocs` lalu buka `http://localhost:8000/rakbaca/`:
+ 
+```
+C:\xampp\php\php.exe -S localhost:8000
+```
+ 
+Bootstrap dan Bootstrap Icons disimpan di `assets/vendor`, jadi aplikasi tetap bisa dipakai tanpa internet.
+ 
+## Akun demo
+ 
+| Username | Kata sandi |
+|---|---|
+| `admin` | `admin123` |
+| `petugas` | `petugas123` |
+ 
+Akun ini tersedia setelah impor SQL. Tanggal pada data contoh dihitung dari hari impor, sehingga selalu ada transaksi yang aktif, terlambat, dan sudah dikembalikan. Untuk mengulang data demo, impor ulang file SQL.
+ 
+## Penggunaan
+ 
+1. Masuk untuk melihat dasbor. Klik **Lihat terlambat** untuk membuka daftar peminjaman yang melewati batas kembali.
+2. Kelola data master lewat menu **Kategori**, **Penulis**, dan **Anggota**. Kode anggota dibuat otomatis. Kategori atau penulis yang masih dipakai buku tidak bisa dihapus. Anggota yang punya riwayat peminjaman tidak bisa dihapus, jadi ubah statusnya menjadi Nonaktif.
+3. Di menu **Buku**, tambah buku dengan ISBN 10 atau 13 digit, judul, kategori, penulis, dan jumlah eksemplar. Cari berdasarkan judul, penulis, atau ISBN, lalu saring dengan kategori dan ketersediaan stok.
+4. Di menu **Peminjaman**, klik **Pinjam**, pilih anggota dan buku, lalu simpan. Batas kembali terisi otomatis 7 hari setelah tanggal pinjam. Stok tersedia berkurang satu setiap kali buku dipinjam.
+5. Klik **Kembalikan** pada transaksi yang masih aktif. Tanggal kembali diisi hari ini, status menjadi Dikembalikan, dan stok bertambah satu. Jika melewati batas kembali, pesan sukses menampilkan jumlah hari terlambat.
+6. Menu **Pengelola** dipakai untuk menambah akun. Kosongkan kolom kata sandi saat edit jika tidak ingin mengubahnya.
+7. Klik nama pengguna di kanan atas, lalu **Logout**.
+ 
+Aturan peminjaman:
+ 
+- Satu transaksi untuk satu eksemplar buku.
+- Buku dengan stok tersedia 0 tidak bisa dipinjam.
+- Hanya anggota Aktif yang bisa meminjam, maksimal 3 buku yang belum dikembalikan.
+- Status Dipinjam berubah menjadi Terlambat jika batas kembali sudah lewat. Pengecekan dilakukan saat dasbor atau daftar peminjaman dibuka.
+- Stok total buku tidak bisa diturunkan di bawah jumlah eksemplar yang sedang dipinjam.
+- Menghapus transaksi yang belum dikembalikan akan mengembalikan stok bukunya.
+ 
+## Desain tabel
+ 
+| Tabel | Kolom | Kunci unik | Kunci asing |
+|---|---|---|---|
+| `pengguna` | id, nama, username, password_hash | username | - |
+| `kategori` | id, nama, deskripsi | nama | - |
+| `penulis` | id, nama, asal | - | - |
+| `buku` | id, isbn, judul, kategori_id, penulis_id, penerbit, tahun_terbit, stok_total, stok_tersedia | isbn | kategori_id ke kategori.id, penulis_id ke penulis.id |
+| `anggota` | id, kode_anggota, nama, telepon, alamat, tanggal_daftar, status | kode_anggota | - |
+| `peminjaman` | id, kode, anggota_id, buku_id, pengguna_id, tanggal_pinjam, batas_kembali, tanggal_kembali, status, catatan | kode | anggota_id ke anggota.id, buku_id ke buku.id, pengguna_id ke pengguna.id |
+ 
+Semua tabel memakai `id` sebagai kunci primer. Satu kategori dan satu penulis bisa dipakai banyak buku. Satu buku dan satu anggota bisa punya banyak transaksi peminjaman. Relasi ke kategori, penulis, buku, dan anggota memakai `ON DELETE RESTRICT` supaya riwayat transaksi tidak hilang. Relasi ke pengguna memakai `ON DELETE SET NULL`, sehingga akun pengelola bisa dihapus tanpa menghapus transaksi yang pernah dicatatnya. Detail tipe kolom ada di file SQL pada folder `database/`.
+ 
+## Arsitektur aplikasi
+ 
+```
+Browser <-> halaman PHP per modul (buku/, peminjaman/, ...) <-> includes/init.php
+                     |                                               |
+          includes/header.php, footer.php, assets/             PDO <-> MySQL
+```
+ 
+- **Browser** menampilkan HTML, CSS, dan Bootstrap 5. `assets/js/app.js` menangani validasi form, modal konfirmasi, batas kembali otomatis, info stok buku, dan filter otomatis.
+- **Halaman modul.** Setiap modul punya `index.php` (daftar dan pencarian), `form.php` (tambah/edit dan validasi server), dan `hapus.php` (hapus lewat POST). Modul peminjaman punya tambahan `kembali.php`.
+- **`includes/init.php`** mengatur sesi, proteksi login (`require_login()`), token CSRF, flash message, dan fungsi bantu. Koneksi PDO ada di `config/database.php`.
+- **Peminjaman dan pengembalian** berjalan dalam satu transaksi MySQL. Baris buku dikunci dengan `SELECT ... FOR UPDATE`, stok dicek, lalu data transaksi dan stok disimpan bersamaan.
+ 
+## Struktur folder
+ 
+```
+rakbaca/
+├── index.php, login.php, logout.php, dashboard.php
+├── config/database.php
+├── includes/        init.php, header.php, footer.php
+├── buku/  kategori/  penulis/  anggota/  peminjaman/  pengguna/
+├── assets/          css/, js/, vendor/ (Bootstrap offline)
+└── database/        file SQL
+```
+
+<!-- # RakBaca: Sistem Informasi Perpustakaan Taman Baca
 
 Ujian Praktik Pemrograman Web Berbasis Project (Individu)
 **Daniel Yunus Yumame (5025231305)**
@@ -172,4 +277,4 @@ Simpan dengan nama yang jelas, lalu satukan ke `UAS_PemrogramanWeb_5025231305_Da
 | `UAS_PemrogramanWeb_5025231305_DanielYunusYumame.zip` | Seluruh folder `rakbaca` |
 | `UAS_PemrogramanWeb_5025231305_DanielYunusYumame.sql` | Ada di folder `database/` |
 | `UAS_PemrogramanWeb_5025231305_DanielYunusYumame.pdf` | Screenshot + tabel pengujian (bagian 7) |
-| Video demo | 3–5 menit (bagian 8) |
+| Video demo | 3–5 menit (bagian 8) | -->
