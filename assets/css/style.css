@@ -1,0 +1,120 @@
+:root {
+    --rb-primary: #1f6f5c;
+    --rb-primary-dark: #154e41;
+    --rb-accent: #f2a541;
+    --rb-bg: #f4f6f5;
+    --rb-sidebar-w: 240px;
+}
+
+body {
+    background: var(--rb-bg);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+}
+
+/* ---------- Layout ---------- */
+.app-wrapper { display: flex; min-height: 100vh; }
+
+.sidebar {
+    width: var(--rb-sidebar-w);
+    background: var(--rb-primary-dark);
+    color: #fff;
+    padding: 1.25rem 1rem;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    flex-shrink: 0;
+}
+.brand {
+    color: #fff;
+    font-weight: 700;
+    font-size: 1.35rem;
+    text-decoration: none;
+}
+.brand i { color: var(--rb-accent); }
+.brand-sub { color: rgba(255,255,255,.6); }
+
+.sidebar .nav-link,
+.sidebar-mobile .nav-link {
+    color: rgba(255,255,255,.8);
+    border-radius: .5rem;
+    padding: .6rem .8rem;
+    margin-bottom: .2rem;
+    display: flex;
+    gap: .6rem;
+    align-items: center;
+}
+.sidebar .nav-link:hover,
+.sidebar-mobile .nav-link:hover { background: rgba(255,255,255,.08); color: #fff; }
+.sidebar .nav-link.active,
+.sidebar-mobile .nav-link.active { background: var(--rb-primary); color: #fff; font-weight: 600; }
+
+.sidebar-mobile { background: var(--rb-primary-dark); color: #fff; width: 260px !important; }
+
+.main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+.topbar {
+    background: #fff;
+    border-bottom: 1px solid #e3e7e5;
+    padding: .75rem 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+}
+.page-title { font-size: 1.2rem; margin: 0; font-weight: 600; }
+
+.content { padding: 1.25rem; flex: 1; }
+.footer { padding: .75rem 1.25rem; color: #7a8783; font-size: .85rem; }
+
+/* ---------- Komponen ---------- */
+.card { border: 0; border-radius: .75rem; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+.card-header { background: #fff; font-weight: 600; border-bottom: 1px solid #eef1f0; }
+
+.stat-card { position: relative; overflow: hidden; }
+.stat-card .stat-icon {
+    width: 48px; height: 48px;
+    border-radius: .75rem;
+    display: grid; place-items: center;
+    font-size: 1.4rem;
+}
+.stat-card .stat-value { font-size: 1.9rem; font-weight: 700; line-height: 1; }
+.stat-card .stat-label { color: #6c7a76; font-size: .9rem; }
+
+.bg-soft-primary { background: #e2f1ec; color: var(--rb-primary); }
+.bg-soft-info    { background: #e3eefc; color: #2563eb; }
+.bg-soft-danger  { background: #fde8e8; color: #dc2626; }
+.bg-soft-warning { background: #fdf1de; color: #c27c0e; }
+
+.btn-primary { background: var(--rb-primary); border-color: var(--rb-primary); }
+.btn-primary:hover, .btn-primary:focus { background: var(--rb-primary-dark); border-color: var(--rb-primary-dark); }
+
+.table > :not(caption) > * > * { vertical-align: middle; }
+.table thead th { font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; color: #6c7a76; }
+.table-actions { white-space: nowrap; }
+td code { white-space: nowrap; }
+
+/* ---------- Login ---------- */
+.login-page {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, var(--rb-primary-dark), var(--rb-primary) 60%, #2f9c80);
+    padding: 1rem;
+}
+.login-card { width: 100%; max-width: 400px; }
+.login-logo { font-size: 2.8rem; color: var(--rb-accent); }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 575.98px) {
+    .content { padding: .85rem; }
+    .stat-card .stat-value { font-size: 1.5rem; }
+    .page-title { font-size: 1.05rem; }
+    /* tabel jadi tampilan kartu di layar kecil */
+    .table-responsive-cards thead { display: none; }
+    .table-responsive-cards tr { display: block; border-bottom: 1px solid #e3e7e5; padding: .5rem 0; }
+    .table-responsive-cards td { display: block; border: 0; padding: .25rem .75rem; text-align: right; }
+    .table-responsive-cards td::before { content: attr(data-label); float: left; margin-right: 1rem; font-weight: 600; color: #6c7a76; }
+    .table-responsive-cards td.table-actions::before { content: none; }
+}
